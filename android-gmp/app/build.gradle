@@ -1,0 +1,30 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.grupomipan.gmperp'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.grupomipan.gmperp'
+        minSdk 29
+        targetSdk 35
+        versionCode Integer.parseInt(System.getenv('GMP_ANDROID_VERSION_CODE') ?: '340001')
+        versionName '3.4.0'
+    }
+    buildFeatures { buildConfig true }
+    signingConfigs {
+        release {
+            if (System.getenv('GMP_ANDROID_SIGNING_FILE')) {
+                storeFile file(System.getenv('GMP_ANDROID_SIGNING_FILE'))
+                storePassword System.getenv('GMP_ANDROID_STORE_PASSWORD')
+                keyAlias System.getenv('GMP_ANDROID_KEY_ALIAS')
+                keyPassword System.getenv('GMP_ANDROID_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes { release { minifyEnabled false; signingConfig signingConfigs.release } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { abortOnError true }
+}
+dependencies {
+    implementation 'androidx.core:core:1.15.0'
+    testImplementation 'junit:junit:4.13.2'
+}
