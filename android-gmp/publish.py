@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import shutil
 import sys
 
 FOLDER = Path('android-release')
@@ -60,6 +61,9 @@ def publish():
     gh('release', 'upload', TAG, *assets, '--clobber')
     if gh('release', 'view', 'android-latest', check=False).returncode:
         gh('release', 'create', 'android-latest', '--target', os.environ.get('GITHUB_SHA', 'main'), '--title', 'GMP Android · Actualización automática', '--notes', 'Canal estable de actualización de GMP Android. La APK está en las versiones android-v.', '--latest=false')
+    alias = FOLDER / 'GMP_ERP_Android.apk'
+    shutil.copy2(FOLDER / APK, alias)
+    gh('release', 'upload', 'android-latest', str(alias), '--clobber')
     # Switch the stable channel only after the complete, signed versioned release exists.
     gh('release', 'upload', 'android-latest', str(FOLDER / 'update.json'), '--clobber')
     print(f'APK publicada: https://github.com/{REPO}/releases/tag/{TAG}')

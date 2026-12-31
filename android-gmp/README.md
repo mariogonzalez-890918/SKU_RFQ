@@ -4,7 +4,7 @@ Aplicación Android 10 o superior para celulares y tablets. En tablets se muestr
 
 ## Acceso
 
-1. Instala la APK firmada de las versiones de este repositorio.
+1. Instala la [APK firmada más reciente](https://github.com/mariogonzalez-890918/SKU_RFQ/releases/download/android-latest/GMP_ERP_Android.apk).
 2. Pulsa **Conectar con GMP** y elige Automático, Solo red local o Solo ZeroTier.
 3. Inicia sesión con tu usuario habitual.
 

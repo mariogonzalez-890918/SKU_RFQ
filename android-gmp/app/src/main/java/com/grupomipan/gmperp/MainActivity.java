@@ -149,7 +149,7 @@ public class MainActivity extends Activity {
         TextView guide = text("Automático busca primero la red local y después ZeroTier. Fuera de la empresa, activa ZeroTier en el dispositivo.", 15, Color.DKGRAY); form.addView(guide);
         RadioGroup mode = new RadioGroup(this); String selected = preferences.getString("mode", "auto");
         String[] names = {"Automático", "Solo red local", "Solo ZeroTier"}, values = {"auto", "local", "zero"};
-        for (int i = 0; i < names.length; i++) { RadioButton r = new RadioButton(this); r.setId(700 + i); r.setText(names[i]); mode.addView(r); if (values[i].equals(selected)) mode.check(r.getId()); }
+        for (int i = 0; i < names.length; i++) { RadioButton r = new RadioButton(this); r.setId(View.generateViewId()); r.setText(names[i]); mode.addView(r); if (values[i].equals(selected)) mode.check(r.getId()); }
         form.addView(mode);
         form.addView(text("Servidor de red local", 14, Color.DKGRAY));
         EditText local = new EditText(this); local.setSingleLine(); local.setText(preferences.getString("local", NetworkPolicy.LOCAL)); local.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_URI); form.addView(local);
@@ -160,7 +160,7 @@ public class MainActivity extends Activity {
         dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             try {
                 String a = NetworkPolicy.normalize(local.getText().toString()), b = NetworkPolicy.normalize(zero.getText().toString());
-                int chosen = Math.max(0, Math.min(2, mode.getCheckedRadioButtonId() - 700));
+                int chosen = Math.max(0, mode.indexOfChild(mode.findViewById(mode.getCheckedRadioButtonId())));
                 preferences.edit().putString("local", a).putString("zero", b).putString("mode", values[chosen]).putBoolean("configured", true).apply();
                 dialog.dismiss(); connect();
             } catch (IllegalArgumentException error) { local.setError(error.getMessage()); }
