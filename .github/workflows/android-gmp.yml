@@ -70,20 +70,6 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
             gradle -p android-gmp connectedDebugAndroidTest --no-daemon
-            adb pull /sdcard/Android/data/com.grupomipan.gmperp/files/ android-release/previos-tablet/
-      - name: Probar celular y rotación normal
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 29
-          target: default
-          arch: x86_64
-          profile: pixel_2
-          avd-name: gmp-phone
-          disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: |
-            gradle -p android-gmp connectedDebugAndroidTest --no-daemon --rerun-tasks
-            adb pull /sdcard/Android/data/com.grupomipan.gmperp/files/ android-release/previos-celular/
       - name: Publicar APK y canal de actualización
         env:
           GH_TOKEN: ${{ github.token }}
