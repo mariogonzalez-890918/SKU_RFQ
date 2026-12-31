@@ -26,6 +26,8 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
@@ -52,6 +54,21 @@ jobs:
           cp android-gmp/app/build/outputs/apk/release/app-release.apk android-release/GMP_ERP_Android_3.4.0.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs android-release/GMP_ERP_Android_3.4.0.apk > android-release/verificacion-firma.txt
           python3 android-gmp/publish.py prepare
+      - name: Habilitar emulador Android
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Probar inicio horizontal, conexión y descarga Excel
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 29
+          target: default
+          arch: x86_64
+          profile: pixel_c
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: gradle -p android-gmp connectedDebugAndroidTest --no-daemon
       - name: Publicar APK y canal de actualización
         env:
           GH_TOKEN: ${{ github.token }}
@@ -63,6 +80,8 @@ jobs:
           path: |
             android-release/
             android-gmp/app/build/reports/tests/
+            android-gmp/app/build/reports/androidTests/
+            android-gmp/app/build/outputs/androidTest-results/
             android-gmp/app/build/reports/lint-results-release.html
           retention-days: 30
       - name: Retirar copia temporal de firma
