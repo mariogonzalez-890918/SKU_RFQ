@@ -64,6 +64,13 @@ def publish():
     alias = FOLDER / 'GMP_ERP_Android.apk'
     shutil.copy2(FOLDER / APK, alias)
     gh('release', 'upload', 'android-latest', str(alias), '--clobber')
+    # Keep the tablet download visible beside the user's Windows executables.
+    response = subprocess.run(['gh', 'api', f'repos/{REPO}/releases?per_page=50'], check=True, capture_output=True, text=True)
+    windows = next((release for release in json.loads(response.stdout)
+                    if not release['draft'] and not release['prerelease']
+                    and any(asset['name'] == 'GMP_ERP.exe' for asset in release['assets'])), None)
+    if windows:
+        gh('release', 'upload', windows['tag_name'], str(FOLDER / APK), '--clobber')
     # Switch the stable channel only after the complete, signed versioned release exists.
     gh('release', 'upload', 'android-latest', str(FOLDER / 'update.json'), '--clobber')
     print(f'APK publicada: https://github.com/{REPO}/releases/tag/{TAG}')
