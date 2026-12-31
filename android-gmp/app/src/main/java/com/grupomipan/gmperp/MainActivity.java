@@ -77,6 +77,8 @@ public class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        if (getResources().getConfiguration().smallestScreenWidthDp >= 600)
+            setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
         preferences = getSharedPreferences("gmp_mobile", MODE_PRIVATE);
         createShell();
         updater = new AppUpdater(this);

@@ -1,6 +1,6 @@
 # GMP ERP para Android
 
-Aplicación Android 10 o superior para celulares y tablets, siempre en **horizontal** hacia cualquiera de los dos lados. Usa el ERP del servidor con sus usuarios y permisos, sin la barra de Chrome. No guarda contraseñas del servidor en el código.
+Aplicación Android 10 o superior para celulares y tablets. En tablets se muestra en **horizontal** hacia cualquiera de los dos lados; los celulares conservan la rotación normal. Se reconoce como tablet una pantalla de al menos 600 dp en su lado menor. Usa el ERP del servidor con sus usuarios y permisos, sin la barra de Chrome. No guarda contraseñas del servidor en el código.
 
 ## Acceso
 

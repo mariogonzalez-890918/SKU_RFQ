@@ -32,15 +32,15 @@ public class MobileSmokeTest {
         context().getSharedPreferences("gmp_updates", 0).edit().putLong("checked", System.currentTimeMillis()).commit();
     }
 
-    @Test public void welcomeIsLandscapeAndShowsConnectionButton() {
+    @Test public void welcomeUsesTabletLandscapeAndPhoneRotation() throws Exception {
         noUpdatesDuringTest(); context().getSharedPreferences("gmp_mobile", 0).edit().clear().commit();
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
             scenario.onActivity(activity -> {
-                assertEquals(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE, activity.getRequestedOrientation());
-                assertEquals(Configuration.ORIENTATION_LANDSCAPE, activity.getResources().getConfiguration().orientation);
+                assertOrientationPolicy(activity);
                 assertTrue(hasText(activity.getWindow().getDecorView(), "Conectar con GMP"));
                 activity.showConnections();
             });
+            screenshot("conexion");
         }
     }
 
@@ -55,7 +55,8 @@ public class MobileSmokeTest {
                 waitFor(() -> evaluate(scenario, "Boolean(window.__gmpDownloads)").equals("true"), 5000);
                 evaluate(scenario, "(()=>{const u=URL.createObjectURL(new Blob(['reporte de prueba'],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));const a=document.createElement('a');a.href=u;a.download='" + filename + "';document.body.append(a);a.click();URL.revokeObjectURL(u);return true})()");
                 waitFor(() -> reportExists(filename), 15000);
-                scenario.onActivity(activity -> assertEquals(Configuration.ORIENTATION_LANDSCAPE, activity.getResources().getConfiguration().orientation));
+                scenario.onActivity(MobileSmokeTest::assertOrientationPolicy);
+                screenshot("descarga-excel");
             } finally {
                 context().getContentResolver().delete(MediaStore.Downloads.EXTERNAL_CONTENT_URI, MediaStore.Downloads.DISPLAY_NAME + "=?", new String[]{filename});
             }
@@ -66,6 +67,16 @@ public class MobileSmokeTest {
         try (Cursor cursor = context().getContentResolver().query(MediaStore.Downloads.EXTERNAL_CONTENT_URI, new String[]{MediaStore.Downloads._ID},
                 MediaStore.Downloads.DISPLAY_NAME + "=? AND " + MediaStore.Downloads.IS_PENDING + "=0", new String[]{filename}, null)) {
             return cursor != null && cursor.moveToFirst();
+        }
+    }
+    private static void assertOrientationPolicy(MainActivity activity) {
+        boolean tablet = activity.getResources().getConfiguration().smallestScreenWidthDp >= 600;
+        assertEquals(tablet ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED, activity.getRequestedOrientation());
+    }
+    private void screenshot(String name) throws Exception {
+        android.graphics.Bitmap bitmap = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().getUiAutomation().takeScreenshot();
+        if (bitmap != null) try (java.io.FileOutputStream file = new java.io.FileOutputStream(new java.io.File(context().getExternalFilesDir(null), name + ".png"))) {
+            bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, file);
         }
     }
     private static boolean hasText(View view, String value) {
