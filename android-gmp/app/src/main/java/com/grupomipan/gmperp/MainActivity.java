@@ -203,6 +203,7 @@ public class MainActivity extends Activity {
     }
 
     private void offline() {
+        if (browser != null) { browser.stopLoading(); browser.destroy(); browser = null; }
         progress.setVisibility(View.GONE); status.setText("Sin conexión al servidor"); content.removeAllViews();
         LinearLayout card = column(); card.setPadding(dp(24), dp(28), dp(24), dp(24));
         card.addView(text("No encontramos el servidor GMP", 23, RED));
@@ -338,8 +339,10 @@ public class MainActivity extends Activity {
         });
     }
     private void saveReport(String name, String mime, byte[] data) throws Exception {
+        String inferred = android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(name.substring(name.lastIndexOf('.') + 1).toLowerCase(java.util.Locale.ROOT));
+        final String contentType = mime == null || mime.isEmpty() || mime.equals("application/octet-stream") ? inferred == null ? "application/octet-stream" : inferred : mime;
         ContentValues values = new ContentValues(); values.put(MediaStore.Downloads.DISPLAY_NAME, name);
-        values.put(MediaStore.Downloads.MIME_TYPE, mime == null || mime.isEmpty() ? "application/octet-stream" : mime);
+        values.put(MediaStore.Downloads.MIME_TYPE, contentType);
         values.put(MediaStore.Downloads.RELATIVE_PATH, "Download/GMP"); values.put(MediaStore.Downloads.IS_PENDING, 1);
         Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
         if (uri == null) throw new IllegalStateException("No hay espacio disponible.");
@@ -348,7 +351,7 @@ public class MainActivity extends Activity {
             ContentValues ready = new ContentValues(); ready.put(MediaStore.Downloads.IS_PENDING, 0); getContentResolver().update(uri, ready, null, null);
             main.post(() -> new AlertDialog.Builder(this).setTitle("Reporte guardado").setMessage(name + "\n\nDisponible en Descargas / GMP.")
                 .setNegativeButton("Cerrar", null).setPositiveButton("Abrir", (d, w) -> {
-                    try { startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(uri, mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)); }
+                    try { startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(uri, contentType).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)); }
                     catch (Exception ignored) { toast("El archivo está en Descargas / GMP. Instala una aplicación para abrir este formato."); }
                 }).show());
         } catch (Exception error) { getContentResolver().delete(uri, null, null); throw error; }
